@@ -1,0 +1,1344 @@
+html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Question Finder & Generator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              200: '#c7d2fe',
+              300: '#a5b4fc',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+          <i data-lucide="help-circle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+            Question Finder
+          </h1>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400 hidden sm:block">
+            Explore, Curate & AI-Generate Questions
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- View Switcher Tabs -->
+        <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          <button id="tab-explore" onclick="switchView('explore')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow-sm flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>Explore</span>
+          </button>
+          <button id="tab-saved" onclick="switchView('saved')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+            <span>Saved</span>
+            <span id="saved-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 font-bold">0</span>
+          </button>
+        </nav>
+
+        <!-- Practice Mode Trigger -->
+        <button onclick="openFlashcardMode()" class="px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/20 text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5" title="Launch Flashcard Practice Mode">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Practice Mode</span>
+        </button>
+
+        <!-- Dark Mode Toggle -->
+        <button id="theme-toggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" aria-label="Toggle Theme">
+          <i id="theme-icon-dark" data-lucide="moon" class="w-5 h-5 block dark:hidden"></i>
+          <i id="theme-icon-light" data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- EXPLORE VIEW -->
+    <div id="view-explore" class="space-y-6">
+
+      <!-- Hero Search & AI Generator Studio -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 border border-brand-200/60 dark:border-brand-800/60 mb-2">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Instant Bank + Gemini AI Studio
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+              What topic do you need questions for?
+            </h2>
+          </div>
+          <!-- Quick Topic Pills -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-slate-400 mr-1">Try:</span>
+            <button onclick="quickTopic('System Design & Microservices')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-900/30 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">System Design</button>
+            <button onclick="quickTopic('Behavioral Leadership')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-900/30 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Leadership</button>
+            <button onclick="quickTopic('Quantum Physics')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-900/30 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Quantum Physics</button>
+            <button onclick="quickTopic('First Date Icebreakers')" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-brand-50 dark:hover:bg-brand-900/30 text-slate-700 dark:text-slate-300 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">Icebreakers</button>
+          </div>
+        </div>
+
+        <!-- Search Input & Generate Action -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input
+              id="topic-input"
+              type="text"
+              placeholder="Search built-in bank or enter any topic (e.g. React Hooks, Stoicism, World History)..."
+              oninput="handleSearchInput()"
+              onkeydown="if(event.key === 'Enter') generateWithAI()"
+              class="w-full pl-11 pr-10 py-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm sm:text-base text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all"
+            />
+            <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button
+            id="ai-generate-btn"
+            onclick="generateWithAI()"
+            class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-brand-500/25 hover:shadow-brand-500/40 active:scale-[0.99] transition-all flex items-center justify-center gap-2 shrink-0"
+          >
+            <i data-lucide="wand-2" class="w-5 h-5"></i>
+            <span>Generate with AI</span>
+          </button>
+        </div>
+
+        <!-- Category Selector Pills -->
+        <div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
+            Category Explorer
+          </label>
+          <div id="category-pills" class="flex flex-wrap gap-2">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Difficulty -->
+          <div>
+            <label for="filter-difficulty" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Difficulty Level</label>
+            <select id="filter-difficulty" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="All">All Difficulties</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+
+          <!-- Question Type -->
+          <div>
+            <label for="filter-type" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Question Type</label>
+            <select id="filter-type" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="All">All Question Types</option>
+              <option value="Open-ended">Open-ended</option>
+              <option value="Multiple Choice">Multiple Choice</option>
+              <option value="Analytical">Analytical</option>
+              <option value="Fun/Icebreaker">Fun / Icebreaker</option>
+            </select>
+          </div>
+
+          <!-- Number of AI Questions -->
+          <div>
+            <label for="ai-count" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">AI Generation Count</label>
+            <select id="ai-count" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="3">3 Questions</option>
+              <option value="5" selected>5 Questions</option>
+              <option value="8">8 Questions</option>
+              <option value="10">10 Questions</option>
+            </select>
+          </div>
+
+          <!-- Source Filter -->
+          <div>
+            <label for="filter-source" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Source</label>
+            <select id="filter-source" onchange="applyFilters()" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="All">All Sources (Curated + AI)</option>
+              <option value="AI">AI Generated Only</option>
+              <option value="Curated">Curated Bank Only</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Toolbar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h3 id="results-heading" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            Showing Curated & Generated Questions
+          </h3>
+          <span id="results-count" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+            0
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="revealAllAnswers()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors flex items-center gap-1.5">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            <span>Toggle All Answers</span>
+          </button>
+          <button onclick="exportQuestions('markdown')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export Markdown</span>
+          </button>
+          <button onclick="copyAllQuestions()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors flex items-center gap-1.5">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copy List</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- AI Loading Skeleton State -->
+      <div id="ai-loading" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-brand-200 dark:border-brand-900/60 p-6 animate-pulse space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="h-5 w-32 bg-brand-100 dark:bg-brand-900/40 rounded-lg"></div>
+            <div class="h-5 w-20 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+          </div>
+          <div class="h-6 w-full bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+          <div class="h-6 w-3/4 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+          <div class="h-10 w-full bg-slate-100 dark:bg-slate-800/60 rounded-xl"></div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-brand-200 dark:border-brand-900/60 p-6 animate-pulse space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="h-5 w-32 bg-brand-100 dark:bg-brand-900/40 rounded-lg"></div>
+            <div class="h-5 w-20 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+          </div>
+          <div class="h-6 w-full bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+          <div class="h-6 w-2/3 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+          <div class="h-10 w-full bg-slate-100 dark:bg-slate-800/60 rounded-xl"></div>
+        </div>
+      </div>
+
+      <!-- Questions Grid -->
+      <div id="questions-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+        <!-- Question Cards Injected Here -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-10 text-center max-w-xl mx-auto">
+        <div class="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="search-x" class="w-7 h-7"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">No matching questions in the built-in bank</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">
+          Want custom questions tailored specifically to your search & filters? Let Gemini AI generate them instantly!
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="generateWithAI()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm shadow-md transition-all flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Generate with AI Now</span>
+          </button>
+          <button onclick="resetAllFilters()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-sm transition-colors">
+            Reset Filters
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SAVED QUESTIONS VIEW -->
+    <div id="view-saved" class="hidden space-y-6">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <i data-lucide="bookmark-check" class="w-6 h-6 text-brand-500"></i>
+            <span>Your Saved Question Bank</span>
+          </h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Bookmarked questions are stored locally in your browser for study sessions, interviews, or quizzes.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openFlashcardMode(true)" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+            <span>Practice Saved</span>
+          </button>
+          <button onclick="exportQuestions('markdown', true)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Export Saved (.md)</span>
+          </button>
+          <button onclick="clearSavedQuestions()" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>Clear All</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="saved-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+
+      <div id="saved-empty" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-12 text-center max-w-lg mx-auto">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="bookmark" class="w-7 h-7"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">No saved questions yet</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">
+          Click the bookmark icon on any question card while exploring to build your personalized study or interview list.
+        </p>
+        <button onclick="switchView('explore')" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-sm transition-colors">
+          Explore Questions
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- PRACTICE / FLASHCARD MODAL -->
+  <div id="flashcard-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Practice & Flashcard Mode</h3>
+            <p id="fc-progress-text" class="text-xs text-slate-500 dark:text-slate-400">Card 1 of 10</p>
+          </div>
+        </div>
+        <button onclick="closeFlashcardMode()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800">
+        <div id="fc-progress-bar" class="h-full bg-gradient-to-r from-brand-500 to-purple-500 transition-all duration-300" style="width: 10%"></div>
+      </div>
+
+      <!-- Flashcard Content -->
+      <div id="fc-body" class="p-6 sm:p-8 overflow-y-auto flex-1 space-y-6">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- Modal Footer Controls -->
+      <div class="px-6 py-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 flex items-center justify-between gap-3">
+        <button onclick="prevFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Previous</span>
+        </button>
+
+        <button id="fc-reveal-btn" onclick="toggleFlashcardReveal()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-semibold shadow-md transition-all flex items-center gap-2">
+          <i data-lucide="eye" class="w-4 h-4"></i>
+          <span>Reveal Answer & Insights</span>
+        </button>
+
+        <button onclick="nextFlashcard()" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition-colors">
+          <span>Next</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Banner (No alert() used!) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // 1. STATE & CURATED QUESTION BANK
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'All', label: 'All Categories', icon: 'grid' },
+      { id: 'Study & Exam Prep', label: 'Study & Exam Prep', icon: 'graduation-cap' },
+      { id: 'Job Interviews', label: 'Job Interviews', icon: 'briefcase' },
+      { id: 'Coding & Tech', label: 'Coding & Tech', icon: 'code-2' },
+      { id: 'Trivia & General Knowledge', label: 'Trivia & General Knowledge', icon: 'globe' },
+      { id: 'Deep Conversations', label: 'Deep Conversations', icon: 'message-circle-heart' },
+      { id: 'Research & Brainstorming', label: 'Research & Brainstorming', icon: 'lightbulb' }
+    ];
+
+    const CURATED_QUESTIONS = [
+      {
+        id: 'cur-1',
+        source: 'Curated',
+        category: 'Job Interviews',
+        difficulty: 'Intermediate',
+        type: 'Open-ended',
+        topic: 'Conflict Resolution & Teamwork',
+        question: 'Tell me about a time you strongly disagreed with a teammate or manager on a critical decision. How did you handle it, and what was the outcome?',
+        hint: 'Use the STAR method (Situation, Task, Action, Result) and focus on objective data rather than personal friction.',
+        answer: 'Strong answers demonstrate psychological safety, active listening to understand the other perspective, proposing a small experiment or data-backed compromise, and committing wholeheartedly once a final decision was made.',
+        followUp: 'If you could revisit that situation today, what would you do differently?'
+      },
+      {
+        id: 'cur-2',
+        source: 'Curated',
+        category: 'Coding & Tech',
+        difficulty: 'Intermediate',
+        type: 'Analytical',
+        topic: 'Web Architecture & Performance',
+        question: 'What happens step-by-step from the moment a user types a URL into their browser and presses Enter until the webpage renders?',
+        hint: 'Think across network layers: DNS, TCP/TLS handshake, HTTP request, server processing, and browser critical rendering path.',
+        answer: '1. Browser checks cache for DNS record (or queries recursive DNS resolver). 2. Establishes TCP connection (3-way handshake) + TLS handshake for HTTPS. 3. Sends HTTP GET request. 4. Server/CDN responds with HTML. 5. Browser parses HTML into DOM, CSS into CSSOM, combines into Render Tree, runs Layout, and Paints pixels.',
+        followUp: 'At which stages in this pipeline can caching or CDNs dramatically reduce latency?'
+      },
+      {
+        id: 'cur-3',
+        source: 'Curated',
+        category: 'Study & Exam Prep',
+        difficulty: 'Beginner',
+        type: 'Multiple Choice',
+        topic: 'Biology & Cellular Respiration',
+        question: 'Which organelle is primarily responsible for generating the majority of a eukaryotic cell’s supply of adenosine triphosphate (ATP)?',
+        options: [
+          'A) Golgi apparatus',
+          'B) Mitochondrion',
+          'C) Endoplasmic reticulum',
+          'D) Lysosome'
+        ],
+        hint: 'Often referred to as the "powerhouse of the cell," it contains its own circular DNA.',
+        answer: 'B) Mitochondrion — Through oxidative phosphorylation along its inner membrane (cristae), the mitochondrion produces most cellular ATP.',
+        followUp: 'Why do evolutionary biologists believe mitochondria originated via endosymbiosis?'
+      },
+      {
+        id: 'cur-4',
+        source: 'Curated',
+        category: 'Deep Conversations',
+        difficulty: 'Beginner',
+        type: 'Fun/Icebreaker',
+        topic: 'Personal Values & Reflection',
+        question: 'What is a belief or habit you held firmly five years ago that you have completely changed your mind about today?',
+        hint: 'Think about work habits, relationships, lifestyle philosophies, or assumptions about success.',
+        answer: 'There is no single right answer—authentic reflections often highlight personal growth, humility, and how new experiences reshaped old assumptions.',
+        followUp: 'What specific moment or person triggered that shift in perspective?'
+      },
+      {
+        id: 'cur-5',
+        source: 'Curated',
+        category: 'Research & Brainstorming',
+        difficulty: 'Advanced',
+        type: 'Analytical',
+        topic: 'Product Strategy & Second-Order Thinking',
+        question: 'If our primary product metric doubled overnight, what new bottlenecks, edge cases, or unintended negative consequences would break first?',
+        hint: 'Consider infrastructure load, customer support queues, fraud vectors, and community quality degradation.',
+        answer: 'Second-order analysis identifies scaling cliffs early: database write contention, onboarding dilution (Eternal September effect), spam/abuse vectors, and unit-economics strain if marginal costs exceed marginal revenue.',
+        followUp: 'Which of those failure modes can we proactively instrument alerts for right now?'
+      },
+      {
+        id: 'cur-6',
+        source: 'Curated',
+        category: 'Trivia & General Knowledge',
+        difficulty: 'Intermediate',
+        type: 'Multiple Choice',
+        topic: 'Geography & Earth Science',
+        question: 'Which country has the longest total coastline in the world?',
+        options: [
+          'A) Australia',
+          'B) Russia',
+          'C) Canada',
+          'D) Indonesia'
+        ],
+        hint: 'Consider the thousands of islands in the Arctic Archipelago.',
+        answer: 'C) Canada — With over 202,080 kilometers (125,567 miles) of coastline across its mainland and more than 52,000 islands, Canada holds the world record.',
+        followUp: 'What is the "Coastline Paradox" in fractal geometry?'
+      },
+      {
+        id: 'cur-7',
+        source: 'Curated',
+        category: 'Coding & Tech',
+        difficulty: 'Advanced',
+        type: 'Analytical',
+        topic: 'Distributed Systems & Databases',
+        question: 'Explain the trade-offs between eventual consistency and strong consistency in a globally distributed database. When would you choose one over the other?',
+        hint: 'Reference the CAP/PACELC theorem, network partitions, and user-facing invariants.',
+        answer: 'Strong consistency guarantees every read receives the most recent write, requiring cross-region consensus (higher write latency, lower availability during partitions)—ideal for financial ledgers. Eventual consistency prioritizes low-latency local writes and high availability, converging replicas asynchronously—ideal for social feeds, shopping carts, or analytics.',
+        followUp: 'How do vector clocks or CRDTs help resolve concurrent write conflicts in eventually consistent systems?'
+      },
+      {
+        id: 'cur-8',
+        source: 'Curated',
+        category: 'Study & Exam Prep',
+        difficulty: 'Intermediate',
+        type: 'Open-ended',
+        topic: 'Economics & Monetary Policy',
+        question: 'How do central banks use interest rate adjustments to combat high inflation, and why is there typically a lag before the effects appear in the real economy?',
+        hint: 'Trace the transmission mechanism through borrowing costs, consumer spending, business investment, and currency exchange rates.',
+        answer: 'Raising policy rates increases borrowing costs across mortgages, corporate loans, and credit, cooling aggregate demand and slowing price growth. Transmission lags (often 6–18 months) occur because existing fixed-rate contracts take time to roll over and businesses adjust investment plans gradually.',
+        followUp: 'What is stagflation, and why is it particularly difficult for central banks to solve?'
+      },
+      {
+        id: 'cur-9',
+        source: 'Curated',
+        category: 'Job Interviews',
+        difficulty: 'Advanced',
+        type: 'Open-ended',
+        topic: 'Prioritization & Ambiguity',
+        question: 'Imagine you are handed a high-visibility project with ambiguous requirements, three conflicting stakeholders, and a tight deadline. Walk through your first 48 hours.',
+        hint: 'Focus on alignment, scoping an MVP, establishing decision-makers, and transparent communication.',
+        answer: '1. Audit existing context and constraints. 2. Meet individually with the 3 stakeholders to uncover underlying goals vs. surface requests. 3. Synthesize a crisp 1-page problem statement & phased scope (Must-Have vs. Later). 4. Convene a 30-minute alignment sign-off with clear ownership and milestone check-ins.',
+        followUp: 'How do you say "no" to a senior stakeholder’s pet feature without damaging trust?'
+      },
+      {
+        id: 'cur-10',
+        source: 'Curated',
+        category: 'Trivia & General Knowledge',
+        difficulty: 'Beginner',
+        type: 'Multiple Choice',
+        topic: 'Astronomy & Space Exploration',
+        question: 'Which planet in our Solar System rotates clockwise (retrograde rotation) on its axis, causing the Sun to rise in the west and set in the east?',
+        options: [
+          'A) Mars',
+          'B) Venus',
+          'C) Mercury',
+          'D) Saturn'
+        ],
+        hint: 'It is also the hottest planet in our Solar System due to its dense CO₂ atmosphere.',
+        answer: 'B) Venus — Venus spins backwards relative to most planets (Uranus also has an extreme axial tilt), likely due to a massive ancient collision or tidal forces.',
+        followUp: 'Why is a day on Venus longer than a year on Venus?'
+      },
+      {
+        id: 'cur-11',
+        source: 'Curated',
+        category: 'Deep Conversations',
+        difficulty: 'Intermediate',
+        type: 'Open-ended',
+        topic: 'Creativity & Purpose',
+        question: 'If financial compensation and external recognition were completely invisible to everyone else, what craft or problem would you still spend hours mastering?',
+        hint: 'Separate intrinsic curiosity from status-driven goals.',
+        answer: 'This prompt uncovers intrinsic motivation—activities where the process itself provides flow and fulfillment independent of social validation.',
+        followUp: 'What small step could you take this week to dedicate 2 hours to that craft?'
+      },
+      {
+        id: 'cur-12',
+        source: 'Curated',
+        category: 'Research & Brainstorming',
+        difficulty: 'Beginner',
+        type: 'Fun/Icebreaker',
+        topic: 'Design Thinking & Inversion',
+        question: 'Reverse Brainstorm: If our goal were to guarantee that users abandon our onboarding flow within 30 seconds, what exact steps would we design?',
+        hint: 'Inversion makes hidden friction obvious by intentionally exaggerating bad UX.',
+        answer: 'Forcing account creation before showing value, asking 15 mandatory fields, using jargon-heavy tooltips, and hiding the skip button. Inverting each point reveals immediate onboarding quick wins.',
+        followUp: 'Which of those anti-patterns currently exists in subtle form in our product?'
+      }
+    ];
+
+    // Application State
+    let allQuestions = [...CURATED_QUESTIONS];
+    let savedQuestions = [];
+    let selectedCategory = 'All';
+    let currentView = 'explore';
+    let globalRevealState = false;
+    let isGenerating = false;
+
+    // Flashcard Mode State
+    let fcDeck = [];
+    let fcIndex = 0;
+    let fcRevealed = false;
+
+    // =========================================================================
+    // 2. INITIALIZATION & THEME MANAGEMENT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadSavedFromStorage();
+      renderCategoryPills();
+      applyFilters();
+      lucide.createIcons();
+    });
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem('qf_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      localStorage.setItem('qf_theme', isDark ? 'dark' : 'light');
+      lucide.createIcons();
+    }
+
+    function loadSavedFromStorage() {
+      try {
+        const raw = localStorage.getItem('qf_saved_questions');
+        if (raw) {
+          savedQuestions = JSON.parse(raw);
+        }
+      } catch (e) {
+        savedQuestions = [];
+      }
+      updateSavedBadge();
+    }
+
+    function persistSavedToStorage() {
+      try {
+        localStorage.setItem('qf_saved_questions', JSON.stringify(savedQuestions));
+      } catch (e) {
+        // Ignore storage quota issues
+      }
+      updateSavedBadge();
+    }
+
+    function updateSavedBadge() {
+      const badge = document.getElementById('saved-badge');
+      if (badge) badge.textContent = savedQuestions.length;
+    }
+
+    // =========================================================================
+    // 3. VIEW NAVIGATION & CATEGORY EXPLORER
+    // =========================================================================
+    function switchView(view) {
+      currentView = view;
+      const exploreView = document.getElementById('view-explore');
+      const savedView = document.getElementById('view-saved');
+      const tabExplore = document.getElementById('tab-explore');
+      const tabSaved = document.getElementById('tab-saved');
+
+      if (view === 'explore') {
+        exploreView.classList.remove('hidden');
+        savedView.classList.add('hidden');
+        tabExplore.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow-sm flex items-center gap-1.5';
+        tabSaved.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+        applyFilters();
+      } else {
+        exploreView.classList.add('hidden');
+        savedView.classList.remove('hidden');
+        tabSaved.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow-sm flex items-center gap-1.5';
+        tabExplore.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+        renderSavedQuestions();
+      }
+      lucide.createIcons();
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = selectedCategory === cat.id;
+        const activeClasses = isActive
+          ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-brand-500/20'
+          : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-600';
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${activeClasses}"
+          >
+            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectCategory(categoryId) {
+      selectedCategory = categoryId;
+      renderCategoryPills();
+      applyFilters();
+    }
+
+    function quickTopic(topicText) {
+      const input = document.getElementById('topic-input');
+      input.value = topicText;
+      handleSearchInput();
+      generateWithAI();
+    }
+
+    function handleSearchInput() {
+      const input = document.getElementById('topic-input');
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (input.value.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      applyFilters();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('topic-input');
+      input.value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('topic-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('filter-difficulty').value = 'All';
+      document.getElementById('filter-type').value = 'All';
+      document.getElementById('filter-source').value = 'All';
+      selectedCategory = 'All';
+      renderCategoryPills();
+      applyFilters();
+    }
+
+    // =========================================================================
+    // 4. FILTERING & RENDERING QUESTIONS
+    // =========================================================================
+    function getFilteredQuestions() {
+      const query = document.getElementById('topic-input').value.trim().toLowerCase();
+      const difficulty = document.getElementById('filter-difficulty').value;
+      const type = document.getElementById('filter-type').value;
+      const source = document.getElementById('filter-source').value;
+
+      return allQuestions.filter(item => {
+        if (selectedCategory !== 'All' && item.category !== selectedCategory) return false;
+        if (difficulty !== 'All' && item.difficulty !== difficulty) return false;
+        if (type !== 'All' && item.type !== type) return false;
+        if (source !== 'All' && item.source !== source) return false;
+
+        if (query) {
+          const searchable = `${item.question} ${item.topic} ${item.category} ${item.answer || ''} ${item.hint || ''}`.toLowerCase();
+          return searchable.includes(query);
+        }
+        return true;
+      });
+    }
+
+    function applyFilters() {
+      const filtered = getFilteredQuestions();
+      const grid = document.getElementById('questions-grid');
+      const emptyState = document.getElementById('empty-state');
+      const countBadge = document.getElementById('results-count');
+      const heading = document.getElementById('results-heading');
+
+      countBadge.textContent = filtered.length;
+
+      const query = document.getElementById('topic-input').value.trim();
+      if (query) {
+        heading.textContent = `Questions matching "${query}"`;
+      } else if (selectedCategory !== 'All') {
+        heading.textContent = `${selectedCategory} Questions`;
+      } else {
+        heading.textContent = 'Explore Curated & Generated Questions';
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        grid.innerHTML = filtered.map(q => renderQuestionCard(q)).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function renderQuestionCard(q, isSavedView = false) {
+      const isBookmarked = savedQuestions.some(s => s.id === q.id);
+
+      const diffColors = {
+        'Beginner': 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-emerald-200/70 dark:border-emerald-800/60',
+        'Intermediate': 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200/70 dark:border-amber-800/60',
+        'Advanced': 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border-rose-200/70 dark:border-rose-800/60'
+      };
+
+      const sourceBadge = q.source === 'AI'
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300"><i data-lucide="sparkles" class="w-3 h-3"></i> AI</span>`
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Curated</span>`;
+
+      const optionsHtml = (q.options && Array.isArray(q.options) && q.options.length > 0)
+        ? `<div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${q.options.map(opt => `
+              <div class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                ${escapeHtml(opt)}
+              </div>
+            `).join('')}
+          </div>`
+        : '';
+
+      const revealVisibility = globalRevealState ? '' : 'hidden';
+
+      return `
+        <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm hover:shadow-md hover:border-brand-300 dark:hover:border-brand-700 transition-all flex flex-col justify-between gap-4">
+          <div>
+            <!-- Metadata Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${sourceBadge}
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${diffColors[q.difficulty] || diffColors['Intermediate']}">
+                  ${escapeHtml(q.difficulty)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300">
+                  ${escapeHtml(q.type)}
+                </span>
+              </div>
+
+              <!-- Quick Card Actions -->
+              <div class="flex items-center gap-1">
+                <button
+                  onclick="copySingleQuestion('${q.id}')"
+                  class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                  title="Copy Question"
+                >
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+                <button
+                  onclick="toggleBookmark('${q.id}')"
+                  class="p-2 rounded-xl transition-colors ${isBookmarked ? 'text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60' : 'text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 hover:bg-slate-100 dark:hover:bg-slate-800'}"
+                  title="${isBookmarked ? 'Remove Bookmark' : 'Save Question'}"
+                >
+                  <i data-lucide="${isBookmarked ? 'bookmark-check' : 'bookmark'}" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Category & Topic Tag -->
+            <div class="text-xs font-medium text-slate-400 dark:text-slate-500 mb-1.5">
+              ${escapeHtml(q.category)} • <span class="text-slate-600 dark:text-slate-400">${escapeHtml(q.topic)}</span>
+            </div>
+
+            <!-- Question Body -->
+            <h4 class="text-base sm:text-lg font-semibold text-slate-900 dark:text-white leading-snug">
+              ${escapeHtml(q.question)}
+            </h4>
+
+            ${optionsHtml}
+          </div>
+
+          <!-- Expandable Hint / Answer / Follow-up -->
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <button
+                onclick="toggleCardDetails('details-${q.id}')"
+                class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 flex items-center gap-1.5 py-1"
+              >
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Hint, Answer & Follow-up</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+              </button>
+
+              <button
+                onclick="generateFollowUps('${q.id}')"
+                class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-400 flex items-center gap-1 py-1 transition-colors"
+                title="Generate deeper questions based on this one"
+              >
+                <i data-lucide="git-branch" class="w-3.5 h-3.5"></i>
+                <span>Drill Deeper</span>
+              </button>
+            </div>
+
+            <div id="details-${q.id}" class="${revealVisibility} space-y-2.5 text-xs sm:text-sm bg-slate-50 dark:bg-slate-950/80 rounded-xl p-3.5 border border-slate-200/70 dark:border-slate-800">
+              ${q.hint ? `
+                <div>
+                  <span class="font-bold text-amber-600 dark:text-amber-400 uppercase text-[11px] tracking-wider block mb-0.5">Hint / Framing</span>
+                  <p class="text-slate-700 dark:text-slate-300">${escapeHtml(q.hint)}</p>
+                </div>
+              ` : ''}
+              ${q.answer ? `
+                <div>
+                  <span class="font-bold text-emerald-600 dark:text-emerald-400 uppercase text-[11px] tracking-wider block mb-0.5">Key Points / Answer</span>
+                  <p class="text-slate-700 dark:text-slate-300">${escapeHtml(q.answer)}</p>
+                </div>
+              ` : ''}
+              ${q.followUp ? `
+                <div>
+                  <span class="font-bold text-purple-600 dark:text-purple-400 uppercase text-[11px] tracking-wider block mb-0.5">Follow-up Prompt</span>
+                  <p class="text-slate-700 dark:text-slate-300 italic">"${escapeHtml(q.followUp)}"</p>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function toggleCardDetails(elementId) {
+      const el = document.getElementById(elementId);
+      if (el) {
+        el.classList.toggle('hidden');
+      }
+    }
+
+    function revealAllAnswers() {
+      globalRevealState = !globalRevealState;
+      if (currentView === 'explore') {
+        applyFilters();
+      } else {
+        renderSavedQuestions();
+      }
+      showToast(globalRevealState ? 'Revealed all answers & hints' : 'Collapsed all answers & hints');
+    }
+
+    // =========================================================================
+    // 5. GEMINI API INTEGRATION (STRUCTURED JSON GENERATION)
+    // =========================================================================
+    async function generateWithAI(customPromptOverride = null) {
+      if (isGenerating) return;
+
+      const topicInput = document.getElementById('topic-input').value.trim();
+      const difficulty = document.getElementById('filter-difficulty').value;
+      const type = document.getElementById('filter-type').value;
+      const count = parseInt(document.getElementById('ai-count').value, 10) || 5;
+
+      const effectiveTopic = customPromptOverride || topicInput || (selectedCategory !== 'All' ? selectedCategory : 'Thought-provoking Interdisciplinary Topics');
+      const effectiveCategory = selectedCategory !== 'All' ? selectedCategory : 'Research & Brainstorming';
+      const effectiveDiff = difficulty !== 'All' ? difficulty : 'Intermediate';
+      const effectiveType = type !== 'All' ? type : 'Mix of Open-ended, Analytical, and Multiple Choice';
+
+      isGenerating = true;
+      const btn = document.getElementById('ai-generate-btn');
+      const loadingEl = document.getElementById('ai-loading');
+      const emptyState = document.getElementById('empty-state');
+
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>Generating...</span>`;
+      loadingEl.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+      lucide.createIcons();
+
+      const systemPrompt = `You are an expert educator, interviewer, trivia master, and research strategist. Generate ${count} high-quality, thought-provoking, non-generic questions tailored to the user's exact request. For Multiple Choice questions, include 4 clear options labeled A), B), C), D) in the options array. For non-Multiple Choice questions, leave options as an empty array.`;
+
+      const userQuery = `Generate ${count} questions about: "${effectiveTopic}".
+Category context: ${effectiveCategory}.
+Target Difficulty: ${effectiveDiff}.
+Target Question Style: ${effectiveType}.
+Ensure each question includes a helpful hint, a clear model answer or key talking points, and an insightful follow-up question.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                question: { type: "STRING" },
+                topic: { type: "STRING" },
+                category: {
+                  type: "STRING",
+                  enum: [
+                    "Study & Exam Prep",
+                    "Job Interviews",
+                    "Coding & Tech",
+                    "Trivia & General Knowledge",
+                    "Deep Conversations",
+                    "Research & Brainstorming"
+                  ]
+                },
+                difficulty: {
+                  type: "STRING",
+                  enum: ["Beginner", "Intermediate", "Advanced"]
+                },
+                type: {
+                  type: "STRING",
+                  enum: ["Open-ended", "Multiple Choice", "Analytical", "Fun/Icebreaker"]
+                },
+                options: {
+                  type: "ARRAY",
+                  items: { type: "STRING" }
+                },
+                hint: { type: "STRING" },
+                answer: { type: "STRING" },
+                followUp: { type: "STRING" }
+              },
+              required: ["question", "topic", "category", "difficulty", "type", "hint", "answer", "followUp"]
+            }
+          }
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithBackoff(payload);
+        const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (!rawText) {
+          throw new Error('Empty response received from Gemini.');
+        }
+
+        const generatedList = JSON.parse(rawText);
+        const timestamp = Date.now();
+
+        const formattedQuestions = generatedList.map((item, idx) => ({
+          id: `ai-${timestamp}-${idx}`,
+          source: 'AI',
+          category: selectedCategory !== 'All' ? selectedCategory : (item.category || effectiveCategory),
+          difficulty: difficulty !== 'All' ? difficulty : (item.difficulty || 'Intermediate'),
+          type: type !== 'All' ? type : (item.type || 'Open-ended'),
+          topic: item.topic || effectiveTopic,
+          question: item.question,
+          options: Array.isArray(item.options) ? item.options : [],
+          hint: item.hint || '',
+          answer: item.answer || '',
+          followUp: item.followUp || ''
+        }));
+
+        // Prepend newly generated questions to the top
+        allQuestions = [...formattedQuestions, ...allQuestions];
+
+        // Clear search filter if custom topic wouldn't match literal substring in question text
+        if (!customPromptOverride && topicInput) {
+          // Keep topicInput if it matches, otherwise clear search so user sees all new AI cards immediately
+          const anyMatchesQuery = formattedQuestions.some(q =>
+            `${q.question} ${q.topic} ${q.category}`.toLowerCase().includes(topicInput.toLowerCase())
+          );
+          if (!anyMatchesQuery) {
+            document.getElementById('topic-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+          }
+        }
+
+        applyFilters();
+        showToast(`Generated ${formattedQuestions.length} AI questions!`);
+      } catch (err) {
+        showToast('Unable to generate AI questions right now. Please try again.', 'error');
+      } finally {
+        isGenerating = false;
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="wand-2" class="w-5 h-5"></i><span>Generate with AI</span>`;
+        loadingEl.classList.add('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function generateFollowUps(questionId) {
+      const target = allQuestions.find(q => q.id === questionId) || savedQuestions.find(q => q.id === questionId);
+      if (!target) return;
+      document.getElementById('topic-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      generateWithAI(`Deeper follow-up questions exploring nuances of: "${target.question}" (Topic: ${target.topic})`);
+    }
+
+    async function fetchGeminiWithBackoff(payload, retries = 3, delay = 1000) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          return await response.json();
+        } catch (error) {
+          if (attempt === retries) throw error;
+          await new Promise(res => setTimeout(res, delay * Math.pow(2, attempt)));
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. BOOKMARKS, SAVED DRAWER, COPY & EXPORT
+    // =========================================================================
+    function toggleBookmark(id) {
+      const existingIdx = savedQuestions.findIndex(s => s.id === id);
+      if (existingIdx > -1) {
+        savedQuestions.splice(existingIdx, 1);
+        showToast('Removed from Saved Questions');
+      } else {
+        const questionObj = allQuestions.find(q => q.id === id);
+        if (questionObj) {
+          savedQuestions.unshift(questionObj);
+          showToast('Saved to your Question Bank');
+        }
+      }
+      persistSavedToStorage();
+      if (currentView === 'explore') {
+        applyFilters();
+      } else {
+        renderSavedQuestions();
+      }
+    }
+
+    function renderSavedQuestions() {
+      const grid = document.getElementById('saved-grid');
+      const empty = document.getElementById('saved-empty');
+
+      if (savedQuestions.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        grid.innerHTML = savedQuestions.map(q => renderQuestionCard(q, true)).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function clearSavedQuestions() {
+      if (savedQuestions.length === 0) return;
+      savedQuestions = [];
+      persistSavedToStorage();
+      renderSavedQuestions();
+      showToast('Cleared all saved questions');
+    }
+
+    function copySingleQuestion(id) {
+      const q = allQuestions.find(item => item.id === id) || savedQuestions.find(item => item.id === id);
+      if (!q) return;
+
+      let text = `${q.question}\n`;
+      if (q.options && q.options.length) {
+        text += q.options.join('\n') + '\n';
+      }
+      if (q.answer) {
+        text += `\nAnswer / Key Points: ${q.answer}`;
+      }
+      copyToClipboard(text);
+      showToast('Question copied to clipboard!');
+    }
+
+    function copyAllQuestions() {
+      const list = currentView === 'saved' ? savedQuestions : getFilteredQuestions();
+      if (list.length === 0) {
+        showToast('No questions to copy', 'error');
+        return;
+      }
+
+      const formatted = list.map((q, idx) => {
+        let block = `${idx + 1}. [${q.category} | ${q.difficulty}] ${q.question}`;
+        if (q.options && q.options.length) {
+          block += `\n   ${q.options.join('\n   ')}`;
+        }
+        if (q.answer) {
+          block += `\n   Answer: ${q.answer}`;
+        }
+        return block;
+      }).join('\n\n');
+
+      copyToClipboard(formatted);
+      showToast(`Copied ${list.length} questions to clipboard!`);
+    }
+
+    function exportQuestions(format = 'markdown', onlySaved = false) {
+      const list = onlySaved ? savedQuestions : getFilteredQuestions();
+      if (list.length === 0) {
+        showToast('No questions available to export', 'error');
+        return;
+      }
+
+      const lines = [
+        `# Question Finder & Generator Export`,
+        `_Generated on ${new Date().toLocaleDateString()} • Total Questions: ${list.length}_\n`,
+        ...list.map((q, i) => {
+          let md = `### ${i + 1}. ${q.question}\n`;
+          md += `- **Category:** ${q.category} | **Difficulty:** ${q.difficulty} | **Type:** ${q.type}\n`;
+          if (q.options && q.options.length) {
+            md += `\n${q.options.map(o => `- ${o}`).join('\n')}\n`;
+          }
+          if (q.hint) md += `\n> **Hint:** ${q.hint}\n`;
+          if (q.answer) md += `\n**Key Points / Answer:** ${q.answer}\n`;
+          if (q.followUp) md += `\n*Follow-up:* ${q.followUp}\n`;
+          return md;
+        })
+      ];
+
+      const blob = new Blob([lines.join('\n---\n\n')], { type: 'text/markdown;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `questions-export-${Date.now()}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${list.length} questions as Markdown!`);
+    }
+
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {
+        // Fallback ignored
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 7. PRACTICE / FLASHCARD MODE
+    // =========================================================================
+    function openFlashcardMode(useSaved = false) {
+      fcDeck = useSaved ? [...savedQuestions] : getFilteredQuestions();
+      if (fcDeck.length === 0) {
+        showToast(useSaved ? 'Save some questions first to practice them!' : 'No questions match your current filter.', 'error');
+        return;
+      }
+      fcIndex = 0;
+      fcRevealed = false;
+      document.getElementById('flashcard-modal').classList.remove('hidden');
+      renderFlashcard();
+    }
+
+    function closeFlashcardMode() {
+      document.getElementById('flashcard-modal').classList.add('hidden');
+    }
+
+    function nextFlashcard() {
+      if (fcDeck.length === 0) return;
+      fcIndex = (fcIndex + 1) % fcDeck.length;
+      fcRevealed = false;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (fcDeck.length === 0) return;
+      fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+      fcRevealed = false;
+      renderFlashcard();
+    }
+
+    function toggleFlashcardReveal() {
+      fcRevealed = !fcRevealed;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const card = fcDeck[fcIndex];
+      const progressText = document.getElementById('fc-progress-text');
+      const progressBar = document.getElementById('fc-progress-bar');
+      const body = document.getElementById('fc-body');
+      const revealBtn = document.getElementById('fc-reveal-btn');
+
+      progressText.textContent = `Card ${fcIndex + 1} of ${fcDeck.length} • ${card.category}`;
+      progressBar.style.width = `${((fcIndex + 1) / fcDeck.length) * 100}%`;
+
+      revealBtn.innerHTML = fcRevealed
+        ? `<i data-lucide="eye-off" class="w-4 h-4"></i><span>Hide Answer</span>`
+        : `<i data-lucide="eye" class="w-4 h-4"></i><span>Reveal Answer & Insights</span>`;
+
+      const optionsBlock = (card.options && card.options.length)
+        ? `<div class="space-y-2 mt-4">
+            ${card.options.map(opt => `
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-800 dark:text-slate-200">
+                ${escapeHtml(opt)}
+              </div>
+            `).join('')}
+          </div>`
+        : '';
+
+      const answerBlock = fcRevealed
+        ? `<div class="mt-6 p-5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-3 animate-fadeIn">
+            ${card.hint ? `
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Hint</span>
+                <p class="text-sm text-slate-700 dark:text-slate-300 mt-0.5">${escapeHtml(card.hint)}</p>
+              </div>
+            ` : ''}
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Answer & Key Takeaways</span>
+              <p class="text-sm sm:text-base font-medium text-slate-900 dark:text-white mt-0.5 leading-relaxed">${escapeHtml(card.answer)}</p>
+            </div>
+            ${card.followUp ? `
+              <div class="pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Next-Level Follow-Up</span>
+                <p class="text-sm italic text-slate-700 dark:text-slate-300 mt-0.5">"${escapeHtml(card.followUp)}"</p>
+              </div>
+            ` : ''}
+          </div>`
+        : `<div class="mt-6 p-6 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-center">
+            <p class="text-xs sm:text-sm text-slate-400 dark:text-slate-500">
+              Think through your response first, then click <strong>Reveal Answer & Insights</strong> below.
+            </p>
+          </div>`;
+
+      body.innerHTML = `
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400">
+              ${escapeHtml(card.difficulty)}
+            </span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              ${escapeHtml(card.type)}
+            </span>
+            <span class="text-xs text-slate-400">${escapeHtml(card.topic)}</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
+            ${escapeHtml(card.question)}
+          </h2>
+          ${optionsBlock}
+          ${answerBlock}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 8. UTILITIES (TOASTS & XSS ESCAPING)
+    // =========================================================================
+    function showToast(message, variant = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colorClasses = variant === 'error'
+        ? 'bg-rose-600 text-white'
+        : 'bg-slate-900 dark:bg-white text-white dark:text-slate-900';
+
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 ${colorClasses}`;
+      toast.innerHTML = `
+        <i data-lucide="${variant === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
