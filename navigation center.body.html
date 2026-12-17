@@ -1,0 +1,13 @@
+div class="flex items-center gap-2 sm:gap-3">
+        <!-- View Switcher Tabs -->
+        <nav class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          <button id="tab-explore" onclick="switchView('explore')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow-sm flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>Explore</span>
+          </button>
+          <button id="tab-saved" onclick="switchView('saved')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+            <i data-lucide="bookmark" class="w-4 h-4"></i>
+            <span>Saved</span>
+            <span id="saved-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 font-bold">0</span>
+          </button>
+        </nav>
