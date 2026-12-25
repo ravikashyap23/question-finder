@@ -1,0 +1,50 @@
+ window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadSavedFromStorage();
+      renderCategoryPills();
+      applyFilters();
+      lucide.createIcons();
+    });
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem('qf_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      const isDark = html.classList.contains('dark');
+      localStorage.setItem('qf_theme', isDark ? 'dark' : 'light');
+      lucide.createIcons();
+    }
+
+    function loadSavedFromStorage() {
+      try {
+        const raw = localStorage.getItem('qf_saved_questions');
+        if (raw) {
+          savedQuestions = JSON.parse(raw);
+        }
+      } catch (e) {
+        savedQuestions = [];
+      }
+      updateSavedBadge();
+    }
+
+    function persistSavedToStorage() {
+      try {
+        localStorage.setItem('qf_saved_questions', JSON.stringify(savedQuestions));
+      } catch (e) {
+        // Ignore storage quota issues
+      }
+      updateSavedBadge();
+    }
+
+    function updateSavedBadge() {
+      const badge = document.getElementById('saved-badge');
+      if (badge) badge.textContent = savedQuestions.length;
+    }
