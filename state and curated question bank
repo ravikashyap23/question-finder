@@ -1,0 +1,187 @@
+const CATEGORIES = [
+      { id: 'All', label: 'All Categories', icon: 'grid' },
+      { id: 'Study & Exam Prep', label: 'Study & Exam Prep', icon: 'graduation-cap' },
+      { id: 'Job Interviews', label: 'Job Interviews', icon: 'briefcase' },
+      { id: 'Coding & Tech', label: 'Coding & Tech', icon: 'code-2' },
+      { id: 'Trivia & General Knowledge', label: 'Trivia & General Knowledge', icon: 'globe' },
+      { id: 'Deep Conversations', label: 'Deep Conversations', icon: 'message-circle-heart' },
+      { id: 'Research & Brainstorming', label: 'Research & Brainstorming', icon: 'lightbulb' }
+    ];
+
+    const CURATED_QUESTIONS = [
+      {
+        id: 'cur-1',
+        source: 'Curated',
+        category: 'Job Interviews',
+        difficulty: 'Intermediate',
+        type: 'Open-ended',
+        topic: 'Conflict Resolution & Teamwork',
+        question: 'Tell me about a time you strongly disagreed with a teammate or manager on a critical decision. How did you handle it, and what was the outcome?',
+        hint: 'Use the STAR method (Situation, Task, Action, Result) and focus on objective data rather than personal friction.',
+        answer: 'Strong answers demonstrate psychological safety, active listening to understand the other perspective, proposing a small experiment or data-backed compromise, and committing wholeheartedly once a final decision was made.',
+        followUp: 'If you could revisit that situation today, what would you do differently?'
+      },
+      {
+        id: 'cur-2',
+        source: 'Curated',
+        category: 'Coding & Tech',
+        difficulty: 'Intermediate',
+        type: 'Analytical',
+        topic: 'Web Architecture & Performance',
+        question: 'What happens step-by-step from the moment a user types a URL into their browser and presses Enter until the webpage renders?',
+        hint: 'Think across network layers: DNS, TCP/TLS handshake, HTTP request, server processing, and browser critical rendering path.',
+        answer: '1. Browser checks cache for DNS record (or queries recursive DNS resolver). 2. Establishes TCP connection (3-way handshake) + TLS handshake for HTTPS. 3. Sends HTTP GET request. 4. Server/CDN responds with HTML. 5. Browser parses HTML into DOM, CSS into CSSOM, combines into Render Tree, runs Layout, and Paints pixels.',
+        followUp: 'At which stages in this pipeline can caching or CDNs dramatically reduce latency?'
+      },
+      {
+        id: 'cur-3',
+        source: 'Curated',
+        category: 'Study & Exam Prep',
+        difficulty: 'Beginner',
+        type: 'Multiple Choice',
+        topic: 'Biology & Cellular Respiration',
+        question: 'Which organelle is primarily responsible for generating the majority of a eukaryotic cell’s supply of adenosine triphosphate (ATP)?',
+        options: [
+          'A) Golgi apparatus',
+          'B) Mitochondrion',
+          'C) Endoplasmic reticulum',
+          'D) Lysosome'
+        ],
+        hint: 'Often referred to as the "powerhouse of the cell," it contains its own circular DNA.',
+        answer: 'B) Mitochondrion — Through oxidative phosphorylation along its inner membrane (cristae), the mitochondrion produces most cellular ATP.',
+        followUp: 'Why do evolutionary biologists believe mitochondria originated via endosymbiosis?'
+      },
+      {
+        id: 'cur-4',
+        source: 'Curated',
+        category: 'Deep Conversations',
+        difficulty: 'Beginner',
+        type: 'Fun/Icebreaker',
+        topic: 'Personal Values & Reflection',
+        question: 'What is a belief or habit you held firmly five years ago that you have completely changed your mind about today?',
+        hint: 'Think about work habits, relationships, lifestyle philosophies, or assumptions about success.',
+        answer: 'There is no single right answer—authentic reflections often highlight personal growth, humility, and how new experiences reshaped old assumptions.',
+        followUp: 'What specific moment or person triggered that shift in perspective?'
+      },
+      {
+        id: 'cur-5',
+        source: 'Curated',
+        category: 'Research & Brainstorming',
+        difficulty: 'Advanced',
+        type: 'Analytical',
+        topic: 'Product Strategy & Second-Order Thinking',
+        question: 'If our primary product metric doubled overnight, what new bottlenecks, edge cases, or unintended negative consequences would break first?',
+        hint: 'Consider infrastructure load, customer support queues, fraud vectors, and community quality degradation.',
+        answer: 'Second-order analysis identifies scaling cliffs early: database write contention, onboarding dilution (Eternal September effect), spam/abuse vectors, and unit-economics strain if marginal costs exceed marginal revenue.',
+        followUp: 'Which of those failure modes can we proactively instrument alerts for right now?'
+      },
+      {
+        id: 'cur-6',
+        source: 'Curated',
+        category: 'Trivia & General Knowledge',
+        difficulty: 'Intermediate',
+        type: 'Multiple Choice',
+        topic: 'Geography & Earth Science',
+        question: 'Which country has the longest total coastline in the world?',
+        options: [
+          'A) Australia',
+          'B) Russia',
+          'C) Canada',
+          'D) Indonesia'
+        ],
+        hint: 'Consider the thousands of islands in the Arctic Archipelago.',
+        answer: 'C) Canada — With over 202,080 kilometers (125,567 miles) of coastline across its mainland and more than 52,000 islands, Canada holds the world record.',
+        followUp: 'What is the "Coastline Paradox" in fractal geometry?'
+      },
+      {
+        id: 'cur-7',
+        source: 'Curated',
+        category: 'Coding & Tech',
+        difficulty: 'Advanced',
+        type: 'Analytical',
+        topic: 'Distributed Systems & Databases',
+        question: 'Explain the trade-offs between eventual consistency and strong consistency in a globally distributed database. When would you choose one over the other?',
+        hint: 'Reference the CAP/PACELC theorem, network partitions, and user-facing invariants.',
+        answer: 'Strong consistency guarantees every read receives the most recent write, requiring cross-region consensus (higher write latency, lower availability during partitions)—ideal for financial ledgers. Eventual consistency prioritizes low-latency local writes and high availability, converging replicas asynchronously—ideal for social feeds, shopping carts, or analytics.',
+        followUp: 'How do vector clocks or CRDTs help resolve concurrent write conflicts in eventually consistent systems?'
+      },
+      {
+        id: 'cur-8',
+        source: 'Curated',
+        category: 'Study & Exam Prep',
+        difficulty: 'Intermediate',
+        type: 'Open-ended',
+        topic: 'Economics & Monetary Policy',
+        question: 'How do central banks use interest rate adjustments to combat high inflation, and why is there typically a lag before the effects appear in the real economy?',
+        hint: 'Trace the transmission mechanism through borrowing costs, consumer spending, business investment, and currency exchange rates.',
+        answer: 'Raising policy rates increases borrowing costs across mortgages, corporate loans, and credit, cooling aggregate demand and slowing price growth. Transmission lags (often 6–18 months) occur because existing fixed-rate contracts take time to roll over and businesses adjust investment plans gradually.',
+        followUp: 'What is stagflation, and why is it particularly difficult for central banks to solve?'
+      },
+      {
+        id: 'cur-9',
+        source: 'Curated',
+        category: 'Job Interviews',
+        difficulty: 'Advanced',
+        type: 'Open-ended',
+        topic: 'Prioritization & Ambiguity',
+        question: 'Imagine you are handed a high-visibility project with ambiguous requirements, three conflicting stakeholders, and a tight deadline. Walk through your first 48 hours.',
+        hint: 'Focus on alignment, scoping an MVP, establishing decision-makers, and transparent communication.',
+        answer: '1. Audit existing context and constraints. 2. Meet individually with the 3 stakeholders to uncover underlying goals vs. surface requests. 3. Synthesize a crisp 1-page problem statement & phased scope (Must-Have vs. Later). 4. Convene a 30-minute alignment sign-off with clear ownership and milestone check-ins.',
+        followUp: 'How do you say "no" to a senior stakeholder’s pet feature without damaging trust?'
+      },
+      {
+        id: 'cur-10',
+        source: 'Curated',
+        category: 'Trivia & General Knowledge',
+        difficulty: 'Beginner',
+        type: 'Multiple Choice',
+        topic: 'Astronomy & Space Exploration',
+        question: 'Which planet in our Solar System rotates clockwise (retrograde rotation) on its axis, causing the Sun to rise in the west and set in the east?',
+        options: [
+          'A) Mars',
+          'B) Venus',
+          'C) Mercury',
+          'D) Saturn'
+        ],
+        hint: 'It is also the hottest planet in our Solar System due to its dense CO₂ atmosphere.',
+        answer: 'B) Venus — Venus spins backwards relative to most planets (Uranus also has an extreme axial tilt), likely due to a massive ancient collision or tidal forces.',
+        followUp: 'Why is a day on Venus longer than a year on Venus?'
+      },
+      {
+        id: 'cur-11',
+        source: 'Curated',
+        category: 'Deep Conversations',
+        difficulty: 'Intermediate',
+        type: 'Open-ended',
+        topic: 'Creativity & Purpose',
+        question: 'If financial compensation and external recognition were completely invisible to everyone else, what craft or problem would you still spend hours mastering?',
+        hint: 'Separate intrinsic curiosity from status-driven goals.',
+        answer: 'This prompt uncovers intrinsic motivation—activities where the process itself provides flow and fulfillment independent of social validation.',
+        followUp: 'What small step could you take this week to dedicate 2 hours to that craft?'
+      },
+      {
+        id: 'cur-12',
+        source: 'Curated',
+        category: 'Research & Brainstorming',
+        difficulty: 'Beginner',
+        type: 'Fun/Icebreaker',
+        topic: 'Design Thinking & Inversion',
+        question: 'Reverse Brainstorm: If our goal were to guarantee that users abandon our onboarding flow within 30 seconds, what exact steps would we design?',
+        hint: 'Inversion makes hidden friction obvious by intentionally exaggerating bad UX.',
+        answer: 'Forcing account creation before showing value, asking 15 mandatory fields, using jargon-heavy tooltips, and hiding the skip button. Inverting each point reveals immediate onboarding quick wins.',
+        followUp: 'Which of those anti-patterns currently exists in subtle form in our product?'
+      }
+    ];
+
+    // Application State
+    let allQuestions = [...CURATED_QUESTIONS];
+    let savedQuestions = [];
+    let selectedCategory = 'All';
+    let currentView = 'explore';
+    let globalRevealState = false;
+    let isGenerating = false;
+
+    // Flashcard Mode State
+    let fcDeck = [];
+    let fcIndex = 0;
+    let fcRevealed = false;
