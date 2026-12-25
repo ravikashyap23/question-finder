@@ -1,0 +1,84 @@
+function switchView(view) {
+      currentView = view;
+      const exploreView = document.getElementById('view-explore');
+      const savedView = document.getElementById('view-saved');
+      const tabExplore = document.getElementById('tab-explore');
+      const tabSaved = document.getElementById('tab-saved');
+
+      if (view === 'explore') {
+        exploreView.classList.remove('hidden');
+        savedView.classList.add('hidden');
+        tabExplore.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow-sm flex items-center gap-1.5';
+        tabSaved.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+        applyFilters();
+      } else {
+        exploreView.classList.add('hidden');
+        savedView.classList.remove('hidden');
+        tabSaved.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-white shadow-sm flex items-center gap-1.5';
+        tabExplore.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+        renderSavedQuestions();
+      }
+      lucide.createIcons();
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const isActive = selectedCategory === cat.id;
+        const activeClasses = isActive
+          ? 'bg-brand-600 text-white border-brand-600 shadow-sm shadow-brand-500/20'
+          : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-400 dark:hover:border-brand-600';
+        return `
+          <button
+            onclick="selectCategory('${cat.id}')"
+            class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 ${activeClasses}"
+          >
+            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectCategory(categoryId) {
+      selectedCategory = categoryId;
+      renderCategoryPills();
+      applyFilters();
+    }
+
+    function quickTopic(topicText) {
+      const input = document.getElementById('topic-input');
+      input.value = topicText;
+      handleSearchInput();
+      generateWithAI();
+    }
+
+    function handleSearchInput() {
+      const input = document.getElementById('topic-input');
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (input.value.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+      applyFilters();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('topic-input');
+      input.value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      document.getElementById('topic-input').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+      document.getElementById('filter-difficulty').value = 'All';
+      document.getElementById('filter-type').value = 'All';
+      document.getElementById('filter-source').value = 'All';
+      selectedCategory = 'All';
+      renderCategoryPills();
+      applyFilters();
+    }
